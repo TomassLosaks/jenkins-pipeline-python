@@ -78,45 +78,42 @@ pipeline {
 }
 
 def installDeps() {
-    echo "Installing all required dependencies..."
+    echo "Installing dependencies..."
 
-    sh '''
-    echo "Cloning python-greetings repo..."
+    bat '''
+    echo Cloning repo...
     git clone https://github.com/mtararujs/python-greetings.git
     cd python-greetings
 
-    echo "Listing files..."
-    ls -la
+    echo Creating venv...
+    python -m venv venv
 
-    echo "Creating virtual environment..."
-    python3 -m venv venv
-
-    echo "Installing dependencies..."
-    ./venv/bin/python -m pip install -r requirements.txt
+    echo Installing deps...
+    venv\\Scripts\\python -m pip install -r requirements.txt
     '''
 }
 
 def deployApp(env, port) {
     echo "Deploying app to ${env} environment on port ${port}..."
 
-    sh """
+    bat """
     echo "Cloning python-greetings repo..."
     rm -rf python-greetings
     git clone https://github.com/mtararujs/python-greetings.git
     cd python-greetings
 
     echo "Stopping old service if exists..."
-    pm2 delete greetings-app-${env} || true
+    pm2 delete greetings-app-${env} || exit 0
 
     echo "Starting service with PM2..."
-    pm2 start app.py --name greetings-app-${env} --interpreter python3 -- ${port}
+    pm2 start app.py --name greetings-app-${env} --interpreter python -- ${port}
     """
 }
 
 def runTests(env) {
     echo "Running API tests on ${env} environment..."
 
-    sh """
+    bat """
     echo "Cloning test repo..."
     rm -rf course-js-api-framework
     git clone https://github.com/mtararujs/course-js-api-framework.git
